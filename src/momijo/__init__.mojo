@@ -18,12 +18,15 @@
 # ------------------------------------------------------------------------------
 #
 # Description:
-#   Root namespace for the full and FP32 Light tensor engines, plus
+#   Root namespace for the implemented FP32 Tensor Light engine plus
 #   four reserved future application-domain package boundaries.
+#   The independent full tensor engine is not present in this snapshot.
 #
 # Responsibilities:
 #   - Define an explicit Mojo package boundary.
-#   - Keep independent engine symbols in their respective namespaces.
+#   - Keep the implemented FP32 Light symbols in their own namespace.
+#   - Keep the independent full tensor engine out of this snapshot until its
+#     implementation and tests are restored.
 #   - Reserve dataframe, learn, vision and visual without claiming an API.
 #   - Introduce no runtime initialization side effects.
 #
@@ -41,7 +44,7 @@
 #
 # Maintainability:
 #   - Update import paths, tests and documentation when this boundary moves.
-#   - Avoid coupling the independent full and FP32 Light implementations.
+#   - Avoid coupling the future full and FP32 Light implementations.
 #
 # ------------------------------------------------------------------------------
 # PROJECT INFORMATION

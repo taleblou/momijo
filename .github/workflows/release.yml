@@ -16,9 +16,9 @@ jobs:
           unexpected=$(find . -type f ! -path './.git/*' \
             ! \( -name '*.mojo' -o -name '*.md' -o -name '*.toml' \
               -o -name '*.yaml' -o -name '*.yml' -o -name '*.lock' \
-              -o -name '*.cff' -o -name '*.png' -o -name '*.jpg' \
-              -o -name '*.jpeg' -o -name '*.webp' -o -name '*.svg' \
-              -o -name '*.gif' -o -name '*.ico' -o -name '*.pdf' \
+              -o -name '*.cff' -o -iname '*.png' -o -iname '*.jpg' \
+              -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \
+              -o -iname '*.gif' -o -iname '*.ico' -o -iname '*.pdf' \
               -o -name '.editorconfig' -o -name '.gitattributes' \
               -o -name '.gitignore' -o -name 'LICENSE' -o -name 'CODEOWNERS' \) -print)
           if [ -n "$unexpected" ]; then
@@ -34,16 +34,20 @@ jobs:
         run: |
           set -eu
           for domain in dataframe learn vision visual; do
-            forbidden=$(find src/momijo tests examples benchmarks docs -name "${domain}_light*" -print)
-            if [ -n "$forbidden" ]; then
-              echo "Forbidden light variant of $domain" >&2
-              exit 1
-            fi
+            for dir in src/momijo tests examples benchmarks docs; do
+              if [ -d "$dir" ]; then
+                forbidden=$(find "$dir" -name "${domain}_light*" -print)
+                if [ -n "$forbidden" ]; then
+                  echo "Forbidden light variant of $domain" >&2
+                  exit 1
+                fi
+              fi
+            done
           done
       - uses: prefix-dev/setup-pixi@v0.10.0
         with:
           cache: true
-      - name: Require both engine smoke tests
+      - name: Require available engine smoke tests
         run: pixi run test-smoke
       - name: Require complete Mojo regression suite before a candidate artifact
         run: pixi run test-all

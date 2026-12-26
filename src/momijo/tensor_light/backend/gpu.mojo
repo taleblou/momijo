@@ -147,7 +147,7 @@ def _checked_source_binary_variant(plan: ExecutionPlan) -> TensorStatus:
 # A direct device-buffer lowering produces a device-resident tensor only.
 # A host-resident result requires a separately lowered, event-ordered D2H.
 # DeviceEvent proves completion, NOT the lifetime of independently-owned buffers.
-def unsafe_enqueue_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -178,7 +178,7 @@ def unsafe_enqueue_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceCo
     ctx.stream().record_event(completion)
     return TensorResult[DeviceEvent](completion)
 
-def unsafe_enqueue_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -210,7 +210,7 @@ def unsafe_enqueue_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceCo
 
 # These intrinsic GPU kernels bind the FP32 opcode in the source/AOT symbol.
 # They do not accept an unchecked external DeviceExternalFunction pointer.
-def unsafe_enqueue_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -238,7 +238,7 @@ def unsafe_enqueue_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceCo
     return TensorResult[DeviceEvent](completion)
 
 
-def unsafe_enqueue_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -268,7 +268,7 @@ def unsafe_enqueue_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceCo
 
 # Separate statically instantiated FP32 extrema kernels; no runtime
 # operation switch or Float32-to-boolean tensor dtype conversion.
-def unsafe_enqueue_maximum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_maximum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -296,7 +296,7 @@ def unsafe_enqueue_maximum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: Devi
     return TensorResult[DeviceEvent](completion)
 
 
-def unsafe_enqueue_minimum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_minimum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -324,7 +324,7 @@ def unsafe_enqueue_minimum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](ctx: Devi
     return TensorResult[DeviceEvent](completion)
 
 
-def unsafe_enqueue_fill_fp32[L: AnyType](ctx: DeviceContext, plan: ExecutionPlan, out: TileTensor[DType.float32, L, MutAnyOrigin], value: Float32, development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
+def unsafe_enqueue_fill_fp32[L: AnyType](ctx: DeviceContext, plan: ExecutionPlan, imm out: TileTensor[DType.float32, L, MutAnyOrigin], value: Float32, development_allow_runtime_compilation: Bool = False) raises -> TensorResult[DeviceEvent]:
     var plan_proof = _checked_native_device_plan(plan)
     if not plan_proof.is_ok():
         return TensorResult[DeviceEvent](plan_proof.status)
@@ -359,7 +359,7 @@ def unsafe_enqueue_fill_fp32[L: AnyType](ctx: DeviceContext, plan: ExecutionPlan
 # registry used by host-result GPU/HYBRID lowerings.
 def unsafe_enqueue_binary_fp32[operation: Int, LO: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
@@ -401,7 +401,7 @@ def _join_checked_device_event(
 
 def run_binary_fp32[operation: Int, LO: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
@@ -436,7 +436,7 @@ def unsafe_enqueue_unbound_aot_binary_fp32(
     ctx: DeviceContext,
     artifact: DeviceExternalFunction,
     plan: ExecutionPlan,
-    out: DeviceBuffer[DType.float32],
+    imm out: DeviceBuffer[DType.float32],
     a: DeviceBuffer[DType.float32],
     b: DeviceBuffer[DType.float32],
 ) raises -> TensorResult[DeviceEvent]:
@@ -476,7 +476,7 @@ def unsafe_run_unbound_aot_binary_fp32(
     ctx: DeviceContext,
     artifact: DeviceExternalFunction,
     plan: ExecutionPlan,
-    out: DeviceBuffer[DType.float32],
+    imm out: DeviceBuffer[DType.float32],
     a: DeviceBuffer[DType.float32],
     b: DeviceBuffer[DType.float32],
 ) -> TensorStatus:
@@ -493,7 +493,7 @@ def unsafe_run_unbound_aot_binary_fp32(
 
 def run_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
@@ -521,7 +521,7 @@ def run_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
 
 def run_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
@@ -549,7 +549,7 @@ def run_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
 
 def run_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
@@ -577,7 +577,7 @@ def run_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
 
 def run_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
@@ -605,7 +605,7 @@ def run_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
 
 def run_fill_fp32[L: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, L, MutAnyOrigin], value: Float32,
+    imm out: TileTensor[DType.float32, L, MutAnyOrigin], value: Float32,
     development_allow_runtime_compilation: Bool = False,
 ) -> TensorStatus:
     # The validated empty GPU_ONLY plan has no native work, dependency, or
@@ -637,7 +637,7 @@ def run_fill_fp32[L: AnyType](
 def unsafe_enqueue_bound_aot_binary_fp32[operation: Int](
     ctx: DeviceContext, artifact: DeviceExternalFunction,
     identity: BinaryAOTArtifactIdentity, target_arch: Int,
-    plan: ExecutionPlan, out: DeviceBuffer[DType.float32],
+    plan: ExecutionPlan, imm out: DeviceBuffer[DType.float32],
     a: DeviceBuffer[DType.float32], b: DeviceBuffer[DType.float32],
 ) raises -> TensorResult[DeviceEvent]:
     comptime assert operation >= 0 and operation <= 5, "FP32 opcode must be 0..5"
@@ -684,7 +684,7 @@ def unsafe_enqueue_bound_aot_binary_fp32[operation: Int](
 def run_bound_aot_binary_fp32[operation: Int](
     ctx: DeviceContext, artifact: DeviceExternalFunction,
     identity: BinaryAOTArtifactIdentity, target_arch: Int,
-    plan: ExecutionPlan, out: DeviceBuffer[DType.float32],
+    plan: ExecutionPlan, imm out: DeviceBuffer[DType.float32],
     a: DeviceBuffer[DType.float32], b: DeviceBuffer[DType.float32],
 ) -> TensorStatus:
     try:
@@ -706,7 +706,7 @@ def run_bound_aot_binary_fp32[operation: Int](
 # different floating-point precision mode or generic strides.
 def unsafe_enqueue_mm_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     m: Int, k: Int, n: Int,
@@ -780,7 +780,7 @@ def unsafe_enqueue_mm_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
 
 def run_mm_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     m: Int, k: Int, n: Int,
@@ -829,7 +829,7 @@ def run_device_tensor_binary_fp32[rank: Int, operation: Int](
 def unsafe_enqueue_unary_fp32[operation: Int, LO: AnyType, LI: AnyType](
     ctx: DeviceContext,
     plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     source: TileTensor[DType.float32, LI, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
 ) raises -> TensorResult[DeviceEvent]:
@@ -865,7 +865,7 @@ def unsafe_enqueue_unary_fp32[operation: Int, LO: AnyType, LI: AnyType](
 def run_unary_fp32[operation: Int, LO: AnyType, LI: AnyType](
     ctx: DeviceContext,
     plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     source: TileTensor[DType.float32, LI, MutAnyOrigin],
     development_allow_runtime_compilation: Bool = False,
 ) -> TensorStatus:
@@ -897,7 +897,7 @@ def run_unary_fp32[operation: Int, LO: AnyType, LI: AnyType](
 # device-context identity. Nothing moves automatically between host/device.
 def unsafe_enqueue_gemv_row_fp32[LY: AnyType, LA: AnyType, LX: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LY, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LY, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     x: TileTensor[DType.float32, LX, MutAnyOrigin],
     rows: Int, cols: Int,
@@ -940,7 +940,7 @@ def unsafe_enqueue_gemv_row_fp32[LY: AnyType, LA: AnyType, LX: AnyType](
 # physical out/in buffer remain unsupported at this low-level entry point.
 def unsafe_enqueue_reduce_rows_op_fp32[operation: Int, LO: AnyType, LI: AnyType](
     ctx: DeviceContext, plan: ExecutionPlan,
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     source: TileTensor[DType.float32, LI, MutAnyOrigin],
     rows: Int, cols: Int,
     development_allow_runtime_compilation: Bool = False,

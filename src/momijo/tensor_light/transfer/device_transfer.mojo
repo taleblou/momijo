@@ -173,7 +173,7 @@ def device_fp32_regions_disjoint(
 
 
 def validate_binary_fp32_device_owners(
-    out: DeviceBuffer[DType.float32],
+    imm out: DeviceBuffer[DType.float32],
     left: DeviceBuffer[DType.float32],
     right: DeviceBuffer[DType.float32],
     count: Int,

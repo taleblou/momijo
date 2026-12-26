@@ -7,7 +7,7 @@ body:
     id: engine
     attributes:
       label: Target engine
-      options: [momijo.tensor, momijo.tensor_light, shared project tooling]
+      options: [momijo.tensor_light, momijo.tensor (not present in this snapshot), shared project tooling]
     validations:
       required: true
   - type: textarea

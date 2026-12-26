@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [tensor, tensor_light]
+        engine: [tensor_light]
     steps:
       - uses: actions/checkout@v4
       - uses: prefix-dev/setup-pixi@v0.10.0
@@ -21,4 +21,10 @@ jobs:
           uname -a
           lscpu
       - name: Run allocation-inclusive matmul sample (not a formal speed gate)
-        run: pixi run mojo run -I src -I . -O 3 benchmarks/${{ matrix.engine }}/cpu_matmul.mojo
+        run: |
+          set -eu
+          test -f benchmarks/${{ matrix.engine }}/cpu_matmul.mojo || {
+            echo "NOT AVAILABLE: benchmarks/${{ matrix.engine }}/cpu_matmul.mojo is not present in this snapshot" >&2
+            exit 1
+          }
+          pixi run mojo run -I src -I . -O 3 benchmarks/${{ matrix.engine }}/cpu_matmul.mojo

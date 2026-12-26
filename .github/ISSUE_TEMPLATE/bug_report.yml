@@ -7,7 +7,7 @@ body:
     id: engine
     attributes:
       label: Engine
-      options: [momijo.tensor, momijo.tensor_light, tooling or documentation]
+      options: [momijo.tensor_light, momijo.tensor (not present in this snapshot), tooling or documentation]
     validations:
       required: true
   - type: textarea

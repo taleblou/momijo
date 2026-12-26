@@ -109,7 +109,7 @@ from ...parallel.parallel_for import CpuWorkPolicy, recommend_worker_count, exec
 def cpu_fma_contiguous[
     width: Int, o: Origin[mut=True], a: Origin, b: Origin, c: Origin,
 ](
-    out: Span[True, Float32, o], lhs: Span[False, Float32, a],
+    imm out: Span[True, Float32, o], lhs: Span[False, Float32, a],
     rhs: Span[False, Float32, b], addend: Span[False, Float32, c],
     fused: Bool,
 ) -> TensorStatus:
@@ -205,7 +205,7 @@ def cpu_fma_contiguous[
     return TensorStatus.OK
 
 @inline(.always)
-def _cpu_add_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
+def _cpu_add_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
     comptime assert width >= 1, "SIMD width must be positive"
     var n = len(out)
     var limit = n - n % width
@@ -220,21 +220,21 @@ def _cpu_add_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b:
         out[i] = lhs[i] + rhs[i]
 
 @inline(.always)
-def cpu_scale_contiguous[width: Int, o: Origin[mut=True], a: Origin](out: Span[True, Float32, o], lhs: Span[False, Float32, a], scale: Float32) -> TensorStatus:
+def cpu_scale_contiguous[width: Int, o: Origin[mut=True], a: Origin](imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], scale: Float32) -> TensorStatus:
     comptime assert width >= 1, "SIMD width must be positive"
     return cpu_scalar_broadcast_binary_contiguous[2, False, width](
         out, lhs, scale,
     )
 
 @inline(.always)
-def cpu_shift_contiguous[width: Int, o: Origin[mut=True], a: Origin](out: Span[True, Float32, o], lhs: Span[False, Float32, a], amount: Float32) -> TensorStatus:
+def cpu_shift_contiguous[width: Int, o: Origin[mut=True], a: Origin](imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], amount: Float32) -> TensorStatus:
     comptime assert width >= 1, "SIMD width must be positive"
     return cpu_scalar_broadcast_binary_contiguous[0, False, width](
         out, lhs, amount,
     )
 
 @inline(.always)
-def _cpu_sub_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
+def _cpu_sub_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
     comptime assert width >= 1, "SIMD width must be positive"
     var n = len(out)
     var end = n - n % width
@@ -248,7 +248,7 @@ def _cpu_sub_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b:
 
 
 @inline(.always)
-def _cpu_mul_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
+def _cpu_mul_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
     comptime assert width >= 1, "SIMD width must be positive"
     var n = len(out)
     var end = n - n % width
@@ -262,7 +262,7 @@ def _cpu_mul_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b:
 
 
 @inline(.always)
-def _cpu_div_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
+def _cpu_div_contiguous_unchecked[width: Int, o: Origin[mut=True], a: Origin, b: Origin](imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Span[False, Float32, b]):
     comptime assert width >= 1, "SIMD width must be positive"
     var n = len(out)
     var end = n - n % width
@@ -286,7 +286,7 @@ def cpu_scalar_broadcast_binary_contiguous[
     operation: Int, scalar_on_left: Bool, width: Int,
     output_origin: Origin[mut=True], source_origin: Origin,
 ](
-    out: Span[True, Float32, output_origin],
+    imm out: Span[True, Float32, output_origin],
     source: Span[False, Float32, source_origin], scalar: Float32,
 ) -> TensorStatus:
     comptime assert operation >= 0 and operation <= 5, "invalid FP32 binary opcode"
@@ -380,7 +380,7 @@ def cpu_scalar_broadcast_binary_contiguous[
 # implementation, so it cannot read an undersized borrowed output.
 @inline(.always)
 def cpu_neg_contiguous[width: Int, o: Origin[mut=True], a: Origin](
-    out: Span[True, Float32, o], source: Span[False, Float32, a],
+    imm out: Span[True, Float32, o], source: Span[False, Float32, a],
 ) -> TensorStatus:
     return cpu_unary_contiguous_fp32[0, width](source, out)
 
@@ -389,7 +389,7 @@ def cpu_neg_contiguous[width: Int, o: Origin[mut=True], a: Origin](
 # as addition of a negated scalar (signed-zero and strict arithmetic semantics).
 @inline(.always)
 def cpu_sub_scalar_contiguous[width: Int, o: Origin[mut=True], a: Origin](
-    out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Float32
+    imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Float32
 ) -> TensorStatus:
     comptime assert width >= 1, "SIMD width must be positive"
     return cpu_scalar_broadcast_binary_contiguous[1, False, width](
@@ -398,7 +398,7 @@ def cpu_sub_scalar_contiguous[width: Int, o: Origin[mut=True], a: Origin](
 
 @inline(.always)
 def cpu_div_scalar_contiguous[width: Int, o: Origin[mut=True], a: Origin](
-    out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Float32
+    imm out: Span[True, Float32, o], lhs: Span[False, Float32, a], rhs: Float32
 ) -> TensorStatus:
     comptime assert width >= 1, "SIMD width must be positive"
     return cpu_scalar_broadcast_binary_contiguous[3, False, width](
@@ -409,7 +409,7 @@ def cpu_div_scalar_contiguous[width: Int, o: Origin[mut=True], a: Origin](
 def _cpu_maximum_contiguous_unchecked[
     width: Int, o: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, o], lhs: Span[False, Float32, a],
+    imm out: Span[True, Float32, o], lhs: Span[False, Float32, a],
     rhs: Span[False, Float32, b],
 ):
     comptime assert width >= 1, "SIMD width must be positive"
@@ -421,7 +421,7 @@ def _cpu_maximum_contiguous_unchecked[
 def _cpu_minimum_contiguous_unchecked[
     width: Int, o: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, o], lhs: Span[False, Float32, a],
+    imm out: Span[True, Float32, o], lhs: Span[False, Float32, a],
     rhs: Span[False, Float32, b],
 ):
     comptime assert width >= 1, "SIMD width must be positive"
@@ -533,7 +533,7 @@ def cpu_binary_contiguous_checked[
 def cpu_add_contiguous[
     width: Int, out_origin: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, out_origin],
+    imm out: Span[True, Float32, out_origin],
     lhs: Span[False, Float32, a], rhs: Span[False, Float32, b],
 ) -> TensorStatus:
     return cpu_binary_contiguous_checked[0, width](out, lhs, rhs)
@@ -544,7 +544,7 @@ def cpu_add_contiguous[
 def cpu_sub_contiguous[
     width: Int, out_origin: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, out_origin],
+    imm out: Span[True, Float32, out_origin],
     lhs: Span[False, Float32, a], rhs: Span[False, Float32, b],
 ) -> TensorStatus:
     return cpu_binary_contiguous_checked[1, width](out, lhs, rhs)
@@ -555,7 +555,7 @@ def cpu_sub_contiguous[
 def cpu_mul_contiguous[
     width: Int, out_origin: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, out_origin],
+    imm out: Span[True, Float32, out_origin],
     lhs: Span[False, Float32, a], rhs: Span[False, Float32, b],
 ) -> TensorStatus:
     return cpu_binary_contiguous_checked[2, width](out, lhs, rhs)
@@ -566,7 +566,7 @@ def cpu_mul_contiguous[
 def cpu_div_contiguous[
     width: Int, out_origin: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, out_origin],
+    imm out: Span[True, Float32, out_origin],
     lhs: Span[False, Float32, a], rhs: Span[False, Float32, b],
 ) -> TensorStatus:
     return cpu_binary_contiguous_checked[3, width](out, lhs, rhs)
@@ -577,7 +577,7 @@ def cpu_div_contiguous[
 def cpu_maximum_contiguous[
     width: Int, out_origin: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, out_origin],
+    imm out: Span[True, Float32, out_origin],
     lhs: Span[False, Float32, a], rhs: Span[False, Float32, b],
 ) -> TensorStatus:
     return cpu_binary_contiguous_checked[4, width](out, lhs, rhs)
@@ -588,7 +588,7 @@ def cpu_maximum_contiguous[
 def cpu_minimum_contiguous[
     width: Int, out_origin: Origin[mut=True], a: Origin, b: Origin,
 ](
-    out: Span[True, Float32, out_origin],
+    imm out: Span[True, Float32, out_origin],
     lhs: Span[False, Float32, a], rhs: Span[False, Float32, b],
 ) -> TensorStatus:
     return cpu_binary_contiguous_checked[5, width](out, lhs, rhs)

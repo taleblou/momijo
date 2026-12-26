@@ -96,7 +96,7 @@
 from max.gpu import global_idx
 from layout import TileTensor
 
-def gpu_gather_fp32_unchecked[LO: AnyType, LI: AnyType, IL: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], inp: TileTensor[DType.float32, LI, MutAnyOrigin], positions: TileTensor[DType.int32, IL, MutAnyOrigin], count_abi: Int32, source_count_abi: Int32):
+def gpu_gather_fp32_unchecked[LO: AnyType, LI: AnyType, IL: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], inp: TileTensor[DType.float32, LI, MutAnyOrigin], positions: TileTensor[DType.int32, IL, MutAnyOrigin], count_abi: Int32, source_count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var source_count = Int(source_count_abi)
@@ -113,7 +113,7 @@ def gpu_gather_fp32_unchecked[LO: AnyType, LI: AnyType, IL: AnyType](out: TileTe
 # (2) positions are unique, (3) sources and destination are disjoint and
 # (4) all arguments are live for the full asynchronous launch.
 def gpu_scatter_unique_fp32_unchecked[LO: AnyType, LI: AnyType, IL: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     inp: TileTensor[DType.float32, LI, MutAnyOrigin],
     positions: TileTensor[DType.int32, IL, MutAnyOrigin],
     count_abi: Int32,

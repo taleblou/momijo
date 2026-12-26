@@ -98,14 +98,14 @@ from layout import TileTensor
 # The source and destination may have different static MAX layouts.
 # Preconditions: each provides a checked flat contiguous range of
 # count Float32 elements and the two physical ranges cannot overlap.
-def gpu_copy_fp32[LO: AnyType, LI: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], inp: TileTensor[DType.float32, LI, MutAnyOrigin], count_abi: Int32):
+def gpu_copy_fp32[LO: AnyType, LI: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], inp: TileTensor[DType.float32, LI, MutAnyOrigin], count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x
     if idx < count:
         out[idx] = inp[idx]
 
-def gpu_fill_fp32[L: AnyType](out: TileTensor[DType.float32, L, MutAnyOrigin], value: Float32, count_abi: Int32):
+def gpu_fill_fp32[L: AnyType](imm out: TileTensor[DType.float32, L, MutAnyOrigin], value: Float32, count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x

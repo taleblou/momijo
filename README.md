@@ -21,7 +21,7 @@
 
 </div>
 
-> **Project status:** Momijo already contains **two independent Mojo tensor-engine source implementations** and native Mojo tests, examples, benchmarks, and compiler-facing build tasks. The larger deep-learning framework is a **development target**, not a finished or PyTorch-compatible product. Compilation, runtime correctness, GPU support, and performance must be demonstrated on supported machines before being claimed.
+> **Project status:** This snapshot contains one implemented Mojo tensor engine, `momijo.tensor_light` (FP32, ranks 0..8), with standalone CPU tests and compiler-facing build tasks. The independent `momijo.tensor` engine, examples, benchmarks, and extended documentation files are not present in this snapshot; `tests/tensor/smoke_cpu.mojo` is preserved for future restoration. The larger deep-learning framework is a **development target**, not a finished or PyTorch-compatible product. Compilation, runtime correctness, GPU support, and performance must be demonstrated on supported machines before being claimed.
 
 ## What is Momijo?
 
@@ -45,64 +45,63 @@ Our goal is to make Momijo a practical platform for **research, training, infere
 
 ## Current implementation status
 
-The status below describes the checked-in source tree reviewed on **11 November 2026**. **Source present** means code exists in the tree; it does **not** mean a compiler, device, benchmark, or release gate has passed.
+The status below describes the checked-in source tree in this snapshot. **Source present** means code exists in the tree; it does **not** mean a compiler, device, benchmark, or release gate has passed.
 
 | Area | Status in this source snapshot | Scope / evidence |
 | --- | --- | --- |
-| `momijo.tensor` | **Source present** | General-purpose tensor engine: storage, shape, indexing/views, operations, execution, kernels, device/backend abstractions. |
-| `momijo.tensor_light` | **Source present** | Independent FP32-oriented tensor engine with its own implementation, operations, execution, and canonical test/benchmark cases. |
-| Tests and examples | **Sources present** | Separate suites for both tensor engines under `tests/` and `examples/`. |
-| Benchmark programs | **Sources present** | CPU-oriented tensor benchmark programs; published speedup claims require actual measurements. |
-| Build and automation | **Present** | Pixi/CLI tasks for Mojo-only smoke tests and executable test discovery, AOT precompile, and CI/release workflows. |
-| Source-structure validation | **Checked in this review** | Native-language-only file inventory, module markers, attribution, and documentation links were checked without claiming compiler success. |
+| `momijo.tensor` | **Not present** | The independent general-purpose engine is absent. `tests/tensor/smoke_cpu.mojo` is preserved as an executable specification but cannot compile until the package is restored. |
+| `momijo.tensor_light` | **Source present** | Implemented independent FP32-oriented tensor engine (ranks 0..8) with its own storage, shape, layout, indexing, views, operations, execution policy, and CPU/GPU/hybrid source paths. |
+| Tests | **Partial** | Standalone CPU tests exist under `tests/tensor_light/`. `tests/tensor/` is preserved for the absent full engine and is reported as skipped by aggregate tasks. |
+| Examples and benchmarks | **Not present** | No `examples/` or `benchmarks/` sources are included; list tasks return no entries, and benchmark execution reports unavailable input instead of invoking missing files. |
+| Build and automation | **Present, scope-matched** | Pixi/CLI tasks target the implemented FP32 Light smoke and regression suite, AOT precompile, and policy-checked CI/release workflows. |
+| Source-structure validation | **Checked statically** | Native-language-only inventory, module markers, attribution, SPDX headers, and local links were checked without claiming compiler success. |
 | Mojo compilation and full runtime test pass | **Not verified in this review** | Requires the pinned Mojo/MAX toolchain and platform-specific execution. |
-| `momijo.dataframe` | **Reserved only** | Namespace and supporting documentation placeholders; no data-frame API implemented. |
-| `momijo.learn` | **Reserved only** | Namespace and documentation placeholders; autograd/NN/training are future development work. |
-| `momijo.vision` | **Reserved only** | Namespace and documentation placeholders; no vision API implemented. |
-| `momijo.visual` | **Reserved only** | Namespace and documentation placeholders; no visualization API implemented. |
+| `momijo.dataframe` | **Reserved only** | Namespace marker only; no data-frame API implemented. |
+| `momijo.learn` | **Reserved only** | Namespace marker only; autograd/NN/training are future development work. |
+| `momijo.vision` | **Reserved only** | Namespace marker only; no vision API implemented. |
+| `momijo.visual` | **Reserved only** | Namespace marker only; no visualization API implemented. |
 
 **Programming-language source policy:** this repository contains only `.mojo` code; Markdown, TOML, YAML and GitHub metadata are documentation and configuration, not additional library implementations. The four future application domains are **single namespaces**. No `dataframe_light`, `learn_light`, `vision_light`, or `visual_light` branches are part of the intended structure. The existing `tensor_light` engine remains independent.
 
 ## Architecture
 
-### One package, two independent tensor engines
+### One package, FP32 Tensor Light, and reserved future domains
 
 ```text
 momijo/
 ├── src/momijo/
-│   ├── tensor/              # General-purpose tensor engine (source present)
-│   ├── tensor_light/        # Independent FP32-oriented engine (source present)
+│   ├── tensor_light/        # Implemented independent FP32 engine (ranks 0..8)
 │   ├── dataframe/           # Reserved: future data processing APIs
 │   ├── learn/               # Reserved: future autograd / neural networks
 │   ├── vision/              # Reserved: future computer vision
 │   └── visual/              # Reserved: future visualization
-├── tests/                  # Mojo tensor suites and future placeholders
-├── examples/               # Tensor demonstrations, future placeholders
-├── benchmarks/             # Independent tensor measurement programs
-├── docs/                   # Architecture, development, guides and design decisions
-├── .github/                # CI, security and contribution workflows
-├── pixi.toml               # Pinned development environment and tasks
-└── LICENSE                 # MIT, both copyright holders
+├── tests/
+│   ├── tensor_light/        # Runnable FP32 Light CPU tests
+│   └── tensor/              # Preserved tests for the absent momijo.tensor engine
+├── docs/                    # Branding assets in this snapshot
+├── .github/                 # CI, security and contribution workflows
+├── pixi.toml                # Pinned development environment and tasks
+└── LICENSE                  # MIT, both copyright holders
 ```
 
-The two tensor engines have **separate source trees and internal execution contracts**. Neither imports the other's implementation. Application modules, when built, should depend on documented public tensor interfaces through explicit adapters, without introducing silent conversions or circular dependencies.
+The snapshot currently implements one tensor engine, `momijo.tensor_light`. The independent `momijo.tensor` engine is not present; `tests/tensor/smoke_cpu.mojo` is preserved and will become runnable when that package is restored. Future application modules should depend on documented public tensor interfaces through explicit adapters, without introducing silent conversions or circular dependencies.
 
 ```mermaid
 flowchart TD
     A[Applications and model workflows] --> B[Future domains: learn / vision / dataframe / visual]
-    A --> C[Momijo tensor engines]
+    A --> C[Momijo tensor packages]
     B -. Explicit public adapters when implemented .-> C
-    C --> D[momijo.tensor: general-purpose N-D]
-    C --> E[momijo.tensor_light: independent FP32]
-    D --> F[Its own storage / ops / execution / kernels]
+    C --> E[momijo.tensor_light: implemented FP32, ranks 0..8]
+    C -. not present in this snapshot .-> D[momijo.tensor: future general-purpose N-D]
     E --> G[Its own storage / ops / execution / kernels]
-    F --> H[Validated CPU or future supported device execution]
-    G --> H
+    D -. future .-> F[Its own storage / ops / execution / kernels]
+    G --> H[Validated CPU or future supported device execution]
+    F -. future .-> H
 ```
 
 The diagram describes the **intended layering**. The future domains are not currently functional. GPU and other backend capabilities must be tested separately rather than inferred from source directory names.
 
-For precise architecture and dependency contracts, read [overview](docs/architecture/overview.md), [module boundaries](docs/architecture/module-boundaries.md), [application domains](docs/architecture/application-domains.md), and [ADR 0001](docs/adr/0001-one-package-independent-tensor-engines.md).
+Extended architecture documentation files are not included in this snapshot; the source tree and package headers are the authoritative structural contracts.
 
 ## Development roadmap
 
@@ -110,8 +109,8 @@ The following phases are **engineering targets, not promises of shipped function
 
 | Phase | Focus | Expected deliverables | Completion criteria | Position |
 | --- | --- | --- | --- | --- |
-| **M0 — Foundation** | Repository and tensor source consolidation | One package, independent engines, docs, tests/examples/benchmarks, dual-author MIT attribution. | Source structure, language policy and documentation checked. | **Source established; structural audit checked** |
-| **M1 — Verified tensor baseline** | Make the existing tensor engines reliably executable | Resolve dependencies, compile both engines, run CPU smoke/full regression suites, verify supported dtypes/shapes. | Reproducible passing build/test logs on documented machines. | **Next verification gate** |
+| **M0 - Foundation** | Repository and tensor source baseline | One package, implemented FP32 Light engine, preserved full-engine tests, reserved domain markers, dual-author MIT attribution. | Source structure, language policy and static checks pass. | **Source baseline established; compiler validation pending** |
+| **M1 - Verified FP32 Light baseline** | Make the implemented engine reliably executable | Resolve dependencies, compile `momijo.tensor_light`, run CPU smoke/regression suites, verify supported shapes and dtypes. | Reproducible passing build/test logs on documented machines. | **Next verification gate** |
 | **M2 — Tensor performance and backends** | Improve numerical kernels and memory behavior | Measured CPU optimizations; supported GPU/accelerator paths only after device-specific validation; AOT packaging. | Numerical parity plus repeatable per-device benchmarks and artifact verification. | Planned/partially scaffolded |
 | **M3 — Autograd core** | Differentiable tensor computation | Gradient tracking, reverse-mode graph, backward rules, gradient accumulation and control. | Finite-difference, analytical and reference-framework gradient tests. | Planned |
 | **M4 — `learn` framework** | End-to-end model training | Layers, modules, losses, optimizers, learning-rate schedulers, datasets/loaders, checkpointing. | Reproducible training, evaluation and model restoration examples. | Planned |
@@ -121,7 +120,7 @@ The following phases are **engineering targets, not promises of shipped function
 
 ### What happens next?
 
-**Next immediate step: verify and publish the tensor baseline**, before describing the full framework as usable. In particular, generate a real `pixi.lock` with network access, compile both tensor engines with the pinned toolchain, run the smoke and full test suites, and document results and any limitations. Then prioritize autograd and the first complete neural-network training example.
+**Next immediate step: verify the implemented FP32 Tensor Light baseline**, before describing the full framework as usable. In particular, generate a real `pixi.lock` with network access, compile `momijo.tensor_light` with the pinned toolchain, run the smoke and regression suites, and document results and any limitations. The independent `momijo.tensor` engine must be restored separately with matching compiler and test coverage before aggregate tasks include it. Then prioritize autograd and the first complete neural-network training example.
 
 ### Intended model-training workflow (future)
 
@@ -150,20 +149,18 @@ This is a **target workflow**; `learn` and its associated training interfaces ar
 
 ```bash
 # Run these from the repository root.
-pixi lock                 # Resolve a genuine pixi.lock; not included in the ZIP
+pixi lock                   # Resolve a genuine pixi.lock; not included in this snapshot
 pixi install
-pixi run list-tests      # Enumerate runnable Mojo test entries
-pixi run test-smoke      # Compile and run both tensor smoke tests
-pixi run test-tensor     # Compile and run the full general-tensor suite
-pixi run test-tensor-light # Compile and run the FP32 Light suite
-pixi run test-all        # Both suites, sequentially
+pixi run list-tests         # Enumerate runnable Mojo test entries
+pixi run test-smoke         # Run implemented smoke tests; full engine if restored
+pixi run test-tensor-light  # Compile and run the FP32 Light suite
+pixi run test-all           # Run implemented suites; absent tensor suite is skipped
 ```
 
-Run a concrete demonstration for each **existing** tensor engine:
+`pixi run test-tensor` reports `NOT RUN` while `momijo.tensor` is absent; `tests/tensor/smoke_cpu.mojo` remains preserved. Run the implemented smoke entry directly:
 
 ```bash
-pixi run mojo run -I src -I . examples/tensor/creation.mojo
-pixi run mojo run -I src -I . examples/tensor_light/creation.mojo
+pixi run mojo run -I src -I . tests/tensor_light/smoke_cpu.mojo
 ```
 
 Package precompilation is a **candidate build operation**, not evidence that a binary or universal artifact has been published. The Linux release workflow records separate `dist/SOURCE-SHA256SUMS` and `dist/ARTIFACT-SHA256SUMS` manifests so that the downloaded compiler artifact can be checked without requiring the full source tree; source verification uses the recorded Git commit:
@@ -173,7 +170,7 @@ pixi run package
 test -s dist/momijo.mojoc   # Verify that an artifact was generated
 ```
 
-See [getting started](docs/getting-started.md), [development setup](docs/development/setup.md), [compatibility](docs/compatibility.md), [testing](docs/development/testing.md), and [AOT artifacts](docs/architecture/aot-and-artifacts.md). **Filesystem checks cannot substitute for Mojo compilation or runtime tests.**
+Extended documentation files and example sources are not included in this snapshot. **Filesystem checks cannot substitute for Mojo compilation or runtime tests.**
 
 ## Testing, benchmarking and release standards
 
@@ -186,19 +183,13 @@ A Momijo feature is eligible to be described as **verified** only when its appli
 - **Packaging:** reproducible dependency resolution, valid precompiled artifacts, source identity and license inclusion.
 - **Releases:** documented supported features, limitations, version changes and clear pass/fail/skip evidence.
 
-Benchmark source files are **not benchmark results**. A planned or `NOT_RUN` case must never be described as passing. See [benchmarking](docs/performance/benchmarking.md) and [reproducibility](docs/performance/reproducibility.md).
+Benchmark source files are **not benchmark results**, and no benchmark sources are included in this snapshot. A planned or `NOT_RUN` case must never be described as passing.
 
 ## Documentation and contribution
 
 | Resource | Purpose |
 | --- | --- |
-| [Documentation index](docs/README.md) | Navigation across API references, architecture, guides and future domains. |
-| [API reference](docs/api/README.md) | Engine-specific contracts and source-linked inventories of 801 package exports plus owning `Tensor` method names. |
-| [Compatibility matrix](docs/compatibility.md) | Declared Mojo/MAX version and platform targets, with explicit unverified areas. |
-| [Troubleshooting](docs/troubleshooting.md) | Diagnose environment, imports, checked results, device and AOT failures. |
-| [Release readiness](docs/development/release-readiness.md) | Source-publication versus compiler/release acceptance gates. |
-| [Tensor guide](docs/guides/tensor.md) | General tensor concepts and examples. |
-| [Tensor Light guide](docs/guides/tensor-light.md) | Independent FP32 tensor concepts and examples. |
+| [README](README.md) | Current snapshot status, architecture, requirements, and commands. |
 | [Contributing](CONTRIBUTING.md) | Development workflow and PR expectations. |
 | [Security](SECURITY.md) | Responsible vulnerability reporting. |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Community conduct. |
@@ -235,4 +226,4 @@ The MIT license permits use, modification and redistribution under its license-n
 
 ---
 
-**Momijo:** an implemented tensor foundation today, with the long-term ambition to become a complete, trustworthy, high-performance Mojo-native AI framework.
+**Momijo:** an implemented FP32 Tensor Light foundation today, with the long-term ambition to become a complete, trustworthy, high-performance Mojo-native AI framework.

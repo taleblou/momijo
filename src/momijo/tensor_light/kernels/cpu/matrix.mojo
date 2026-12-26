@@ -219,7 +219,7 @@ def cpu_dot_contiguous[width: Int, ao: Origin, bo: Origin](
 # same x without any GEMM packing or heap temporaries.
 @inline(.always)
 def cpu_gemv_contiguous[width: Int, co: Origin[mut=True], ao: Origin, xo: Origin](
-    out: Span[True, Float32, co], a: Span[False, Float32, ao],
+    imm out: Span[True, Float32, co], a: Span[False, Float32, ao],
     x: Span[False, Float32, xo], m: Int, k: Int,
 ):
     comptime assert width > 0, "SIMD width must be positive"
@@ -242,7 +242,7 @@ def cpu_gemv_contiguous[width: Int, co: Origin[mut=True], ao: Origin, xo: Origin
 # loads instead of walking B one strided column at a time.
 @inline(.always)
 def cpu_vecmat_contiguous[width: Int, co: Origin[mut=True], xo: Origin, bo: Origin](
-    out: Span[True, Float32, co], x: Span[False, Float32, xo],
+    imm out: Span[True, Float32, co], x: Span[False, Float32, xo],
     b: Span[False, Float32, bo], k: Int, n: Int,
 ):
     comptime assert width > 0, "SIMD width must be positive"
@@ -267,7 +267,7 @@ def cpu_vecmat_contiguous[width: Int, co: Origin[mut=True], xo: Origin, bo: Orig
 # Outer product: each x[i] is reused for a vectorized contiguous y run.
 @inline(.always)
 def cpu_outer_contiguous[width: Int, co: Origin[mut=True], ao: Origin, bo: Origin](
-    out: Span[True, Float32, co], a: Span[False, Float32, ao],
+    imm out: Span[True, Float32, co], a: Span[False, Float32, ao],
     b: Span[False, Float32, bo], m: Int, n: Int,
 ):
     comptime assert width > 0, "SIMD width must be positive"
@@ -750,7 +750,7 @@ def cpu_dot_checked_fp32[width: Int, ao: Origin, bo: Origin](
 
 
 def cpu_gemv_checked_fp32[width: Int, co: Origin[mut=True], ao: Origin, xo: Origin](
-    out: Span[True, Float32, co], a: Span[False, Float32, ao],
+    imm out: Span[True, Float32, co], a: Span[False, Float32, ao],
     x: Span[False, Float32, xo], m: Int, k: Int,
 ) -> TensorStatus:
     if m < 0 or k < 0:
@@ -811,7 +811,7 @@ def cpu_gemv_checked_fp32[width: Int, co: Origin[mut=True], ao: Origin, xo: Orig
 
 
 def cpu_vecmat_checked_fp32[width: Int, co: Origin[mut=True], xo: Origin, bo: Origin](
-    out: Span[True, Float32, co], x: Span[False, Float32, xo],
+    imm out: Span[True, Float32, co], x: Span[False, Float32, xo],
     b: Span[False, Float32, bo], k: Int, n: Int,
 ) -> TensorStatus:
     if k < 0 or n < 0:
@@ -878,7 +878,7 @@ def cpu_vecmat_checked_fp32[width: Int, co: Origin[mut=True], xo: Origin, bo: Or
 
 
 def cpu_outer_checked_fp32[width: Int, co: Origin[mut=True], ao: Origin, bo: Origin](
-    out: Span[True, Float32, co], a: Span[False, Float32, ao],
+    imm out: Span[True, Float32, co], a: Span[False, Float32, ao],
     b: Span[False, Float32, bo], m: Int, n: Int,
 ) -> TensorStatus:
     if m < 0 or n < 0:

@@ -110,7 +110,7 @@ from ...dtype.math_mode import Fp32MathMode
 from ...dispatch.target_traits import NvidiaInstructionFamily, checked_nvidia_fp32_feature
 
 def gpu_mm_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     m_abi: Int32, k_abi: Int32, n_abi: Int32,
@@ -139,7 +139,7 @@ def gpu_mm_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
 # measured superiority. Offsets and products are proven by the host launcher.
 # It is safe for an incomplete last four-column tile and k == 0.
 def gpu_mm_simt_col4_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     m_abi: Int32, k_abi: Int32, n_abi: Int32, tiles_per_row_abi: Int32,
@@ -193,7 +193,7 @@ def gpu_mm_simt_col4_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
 # HOST PROOF: 0 <= rows*cols <= MAX/4, 0 <= row < rows, and disjoint
 # destination storage; a and x may alias one another (both read only).
 def gpu_gemv_row_fp32[LY: AnyType, LA: AnyType, LX: AnyType](
-    out: TileTensor[DType.float32, LY, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LY, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     x: TileTensor[DType.float32, LX, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,
@@ -226,7 +226,7 @@ def gpu_gemv_row_fp32[LY: AnyType, LA: AnyType, LX: AnyType](
 
 
 def gpu_gemm_tf32_mma[LC: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     ctx: DeviceContext, capabilities: GpuCapabilities,
@@ -279,7 +279,7 @@ def gpu_gemm_tf32_mma[LC: AnyType, LA: AnyType, LB: AnyType](
 # for every K block, including CTA edge lanes; zero padding handles M/N/K
 # tails and K=0 writes fully initialized zeros. No TF32/MMA is used.
 def gpu_mm_shared16_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     m_abi: Int32, k_abi: Int32, n_abi: Int32,
@@ -339,7 +339,7 @@ def gpu_mm_shared16_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
 # source/destination extents and launch grid=(ceil(N/64),ceil(M/16)), CTA=256.
 # This is an unbound SOURCE candidate, not an executable AOT release.
 def gpu_mm_shared16_col4_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LC, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LC, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin],
     m_abi: Int32, k_abi: Int32, n_abi: Int32,
@@ -413,7 +413,7 @@ def gpu_mm_shared16_col4_strict_fp32[LC: AnyType, LA: AnyType, LB: AnyType](
 # addition, so ONLY explicit FAST_TREE policy may select this variant.
 # No branch makes some lanes skip a warp collective (including final row).
 def gpu_gemv_warp32_fast_fp32[LY: AnyType, LA: AnyType, LX: AnyType](
-    out: TileTensor[DType.float32, LY, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LY, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     x: TileTensor[DType.float32, LX, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,

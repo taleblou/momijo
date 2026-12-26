@@ -4,6 +4,15 @@ All notable user-facing changes should be recorded in this file. Use an `Unrelea
 
 ## [Unreleased]
 
+### Snapshot scope and build reconciliation (2026-12-22)
+
+- Aligned `pixi.toml`, CI, security, release and benchmark workflows with the actually implemented `momijo.tensor_light` scope.
+- Removed packaging preconditions for the absent `momijo.tensor` package while preserving `tests/tensor/smoke_cpu.mojo` and documenting that it becomes active when `src/momijo/tensor/__init__.mojo` is restored.
+- Made test and discovery tasks tolerate absent optional `tensor`, `examples` and `benchmarks` directories, while keeping fail-closed inspection errors for present suites. Aggregate smoke and regression tasks now require the preserved Tensor smoke entry to exist before reporting the absent package as skipped.
+- Scoped workflow scans to existing directories and made allowed image-format checks case-insensitive so `docs/momijo.PNG` is accepted on case-sensitive filesystems.
+- Updated root documentation, contribution guidance, support guidance, security notes and templates to describe the current snapshot accurately.
+- No Tensor Light algorithms, rank limits, reserved domain modules or preserved tests were changed. Native Mojo compilation and runtime execution remained NOT RUN in this environment.
+
 ### Logo filename standardization (2026-11-11)
 
 - Renamed the shared SVG asset to `assets/momijo.svg` and updated the GitHub README and documentation index to reference the new path. The SVG artwork is byte-for-byte unchanged; no Mojo implementation or test files were modified.

@@ -1,6 +1,6 @@
 ## Summary
 
-Explain the user-visible change and affected engine (`momijo.tensor` or `momijo.tensor_light`).
+Explain the user-visible change and affected component (`momijo.tensor_light`, shared tooling, or preserved future-engine tests).
 
 ## Correctness and compatibility
 

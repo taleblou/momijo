@@ -427,29 +427,29 @@ def _has_dataflow_hazard(a: DataflowNode, b: DataflowNode) -> Bool:
 
 def _ordered_read_is_produced[nodes: Int, slots: Int](
     graph: Array[DataflowNode, nodes], memory: Array[DataflowMemorySlot, slots],
-    index: Int, transitive_before: Int, read: DataflowRegion,
+    index: Int, transitive_before: Int, region: DataflowRegion,
 ) -> Bool:
-    if not read.active():
+    if not region.active():
         return True
-    if memory[read.slot].source_input:
+    if memory[region.slot].source_input:
         # The native binder must supply a real initialized source owner.
         return True
     # A scratch read may be covered by multiple ordered, disjoint writes.
     # Greedily extend the covered prefix using ordered prior writers; this
     # bounded O(nodes^2) operation executes at the checked boundary only.
-    var covered = read.begin
-    while covered < read.end:
+    var covered = region.begin
+    while covered < region.end:
         var next_end = covered
         for before in range(index):
             if transitive_before & (Int(1) << before) == 0:
                 continue
             var written = graph[before].write
-            if written.slot == read.slot and written.active():
+            if written.slot == region.slot and written.active():
                 if written.begin <= covered and written.end > next_end:
                     next_end = written.end
         if next_end == covered:
             return False
-        covered = min(next_end, read.end)
+        covered = min(next_end, region.end)
     return True
 
 

@@ -94,7 +94,7 @@
 from max.gpu import global_idx
 from layout import TileTensor
 
-def gpu_transpose_2d_fp32[LO: AnyType, LI: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], inp: TileTensor[DType.float32, LI, MutAnyOrigin], rows_abi: Int32, cols_abi: Int32):
+def gpu_transpose_2d_fp32[LO: AnyType, LI: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], inp: TileTensor[DType.float32, LI, MutAnyOrigin], rows_abi: Int32, cols_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var rows = Int(rows_abi)
     var cols = Int(cols_abi)

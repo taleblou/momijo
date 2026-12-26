@@ -106,21 +106,21 @@ from std.math import sin as math_sin, cos as math_cos, tanh as math_tanh
 from std.math import abs as math_abs
 from std.memory import Pointer
 
-def gpu_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
+def gpu_add_fp32[LO: AnyType, LA: AnyType, LB: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x
     if idx < count:
         out[idx] = a[idx] + b[idx]
 
-def gpu_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
+def gpu_mul_fp32[LO: AnyType, LA: AnyType, LB: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x
     if idx < count:
         out[idx] = a[idx] * b[idx]
 
-def gpu_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
+def gpu_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x
@@ -128,7 +128,7 @@ def gpu_sub_fp32[LO: AnyType, LA: AnyType, LB: AnyType](out: TileTensor[DType.fl
         out[idx] = a[idx] - b[idx]
 
 
-def gpu_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
+def gpu_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x
@@ -140,7 +140,7 @@ def gpu_div_fp32[LO: AnyType, LA: AnyType, LB: AnyType](out: TileTensor[DType.fl
 # independently rounded addition. The public FP32 math policy must select
 # this AOT kernel only in a mode that explicitly permits fused arithmetic.
 # STRICT_FP32 code requiring separate rounding uses a distinct compiled ABI.
-def gpu_fma_fp32[LO: AnyType, LA: AnyType, LB: AnyType, LC: AnyType](out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], c: TileTensor[DType.float32, LC, MutAnyOrigin], count_abi: Int32):
+def gpu_fma_fp32[LO: AnyType, LA: AnyType, LB: AnyType, LC: AnyType](imm out: TileTensor[DType.float32, LO, MutAnyOrigin], a: TileTensor[DType.float32, LA, MutAnyOrigin], b: TileTensor[DType.float32, LB, MutAnyOrigin], c: TileTensor[DType.float32, LC, MutAnyOrigin], count_abi: Int32):
     # Fixed-width, DevicePassable source-kernel ABI; convert once outside hot loops.
     var count = Int(count_abi)
     var idx = global_idx.x
@@ -154,7 +154,7 @@ def gpu_fma_fp32[LO: AnyType, LA: AnyType, LB: AnyType, LC: AnyType](out: TileTe
 
 
 def gpu_unary_fp32[operation: Int, LO: AnyType, LI: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     source: TileTensor[DType.float32, LI, MutAnyOrigin],
     count_abi: Int32,
 ):
@@ -189,7 +189,7 @@ def gpu_unary_fp32[operation: Int, LO: AnyType, LI: AnyType](
 # This flat kernel performs no dtype promotion and requires independent,
 # representable, non-overlapping output/input storage bounds at the launcher.
 def gpu_maximum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32,
 ):
@@ -201,7 +201,7 @@ def gpu_maximum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
 
 
 def gpu_minimum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     a: TileTensor[DType.float32, LA, MutAnyOrigin],
     b: TileTensor[DType.float32, LB, MutAnyOrigin], count_abi: Int32,
 ):
@@ -221,7 +221,7 @@ def gpu_minimum_fp32[LO: AnyType, LA: AnyType, LB: AnyType](
 # Metadata uses 8 fixed Int64 lanes, never a heap-allocated device array.
 
 def gpu_binary_strided_fp32[operation: Int, rank: Int, dense: Bool](
-    out: Pointer[Float32, MutUnsafeAnyOrigin],
+    imm out: Pointer[Float32, MutUnsafeAnyOrigin],
     left: Pointer[Float32, MutUnsafeAnyOrigin],
     right: Pointer[Float32, MutUnsafeAnyOrigin],
     extents: SIMD[DType.int64, 8],
@@ -277,7 +277,7 @@ def gpu_binary_strided_fp32[operation: Int, rank: Int, dense: Bool](
 # physical traversal orders may differ and may use negative strides.
 # Fused arithmetic/TF32 policy is not changed by this metadata-only lowering.
 def gpu_unary_strided_fp32[operation: Int, rank: Int, dense: Bool](
-    out: Pointer[Float32, MutUnsafeAnyOrigin],
+    imm out: Pointer[Float32, MutUnsafeAnyOrigin],
     source: Pointer[Float32, MutUnsafeAnyOrigin],
     extents: SIMD[DType.int64, 8],
     out_strides: SIMD[DType.int64, 8],

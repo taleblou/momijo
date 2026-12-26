@@ -10,4 +10,4 @@ Avoid a public GitHub issue for unpatched vulnerabilities. Prefer a **private vu
 
 ## Security-sensitive boundaries
 
-Memory owners, alias analysis, unchecked indexing, device transfers, alignment, buffer lifetime, the AOT loader and externally supplied shape/stride metadata require extra scrutiny. See [safety design](docs/security/safety.md). The `security.yml` workflow checks repository tooling; it is **not** a whole-program security proof for Mojo kernels.
+Memory owners, alias analysis, unchecked indexing, device transfers, alignment, buffer lifetime, the AOT loader and externally supplied shape/stride metadata require extra scrutiny. The `security.yml` workflow checks repository tooling and source policy; it is **not** a whole-program security proof for Mojo kernels.

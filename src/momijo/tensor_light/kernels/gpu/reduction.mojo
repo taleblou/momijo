@@ -107,7 +107,7 @@ from ...dtype.fp32 import fp32_minimum, fp32_maximum
 from std.memory import Pointer
 
 def gpu_reduce_rows_fp32[LO: AnyType, LI: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     inp: TileTensor[DType.float32, LI, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,
 ):
@@ -132,7 +132,7 @@ def gpu_reduce_rows_fp32[LO: AnyType, LI: AnyType](
 # Fast-tree/cooperative versions remain independent AOT variants.
 
 def gpu_reduce_rows_op_fp32[operation: Int, LO: AnyType, LI: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     inp: TileTensor[DType.float32, LI, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,
 ):
@@ -172,7 +172,7 @@ def gpu_reduce_rows_op_fp32[operation: Int, LO: AnyType, LI: AnyType](
 # it without changing the public ABI. No implicit host copy or dtype cast.
 # opcode: 0 CUMSUM, 1 CUMPROD, 2 CUMMIN, 3 CUMMAX.
 def gpu_scan_rows_op_fp32[operation: Int, LO: AnyType, LI: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     inp: TileTensor[DType.float32, LI, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,
 ):
@@ -206,7 +206,7 @@ def gpu_scan_rows_op_fp32[operation: Int, LO: AnyType, LI: AnyType](
 # For long contiguous reductions the row/warp-specialized AOT kernel wins.
 
 def gpu_reduce_axis_strided_fp32[operation: Int, rank: Int, axis: Int](
-    out: Pointer[Float32, MutUnsafeAnyOrigin],
+    imm out: Pointer[Float32, MutUnsafeAnyOrigin],
     source: Pointer[Float32, MutUnsafeAnyOrigin],
     output_dims: SIMD[DType.int64, 8],
     out_steps: SIMD[DType.int64, 8],
@@ -260,7 +260,7 @@ def gpu_reduce_axis_strided_fp32[operation: Int, rank: Int, axis: Int](
 # The direction is logical 0->extent-1, even with negative physical strides.
 # Native warp/block scans remain preferred for long contiguous inner axes.
 def gpu_scan_axis_strided_fp32[operation: Int, rank: Int, axis: Int](
-    out: Pointer[Float32, MutUnsafeAnyOrigin],
+    imm out: Pointer[Float32, MutUnsafeAnyOrigin],
     source: Pointer[Float32, MutUnsafeAnyOrigin],
     dimensions: SIMD[DType.int64, 8],
     out_steps: SIMD[DType.int64, 8],
@@ -314,7 +314,7 @@ def gpu_scan_axis_strided_fp32[operation: Int, rank: Int, axis: Int](
 # The production UASDEA loader must bind a PRECOMPILED artifact separately:
 # source enqueue is opt-in development-only and may compile at runtime.
 def gpu_reduce_axes_strided_fp32[operation: Int, rank: Int](
-    out: Pointer[Float32, MutUnsafeAnyOrigin],
+    imm out: Pointer[Float32, MutUnsafeAnyOrigin],
     source: Pointer[Float32, MutUnsafeAnyOrigin],
     source_dims: SIMD[DType.int64, 8],
     output_dims: SIMD[DType.int64, 8],
@@ -381,7 +381,7 @@ def gpu_reduce_axes_strided_fp32[operation: Int, rank: Int](
 def gpu_reduce_rows_warp32_fast_fp32[
     operation: Int, LO: AnyType, LI: AnyType,
 ](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     inp: TileTensor[DType.float32, LI, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,
 ):
@@ -408,7 +408,7 @@ def gpu_reduce_rows_warp32_fast_fp32[
 # lane participates even for partial rows; inactive lanes contribute zero.
 # This changes Float32 summation association and requires FAST_TREE opt-in.
 def gpu_scan_rows_warp32_sum_fast_fp32[LO: AnyType, LI: AnyType](
-    out: TileTensor[DType.float32, LO, MutAnyOrigin],
+    imm out: TileTensor[DType.float32, LO, MutAnyOrigin],
     inp: TileTensor[DType.float32, LI, MutAnyOrigin],
     rows_abi: Int32, cols_abi: Int32,
 ):

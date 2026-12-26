@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/taleblou/momijo/security/policy
     about: Read the private reporting policy; do not open public vulnerability issues.
   - name: Documentation
-    url: https://github.com/taleblou/momijo/tree/main/docs
-    about: Review setup, examples, APIs and testing before opening an issue.
+    url: https://github.com/taleblou/momijo/blob/main/README.md
+    about: Review current snapshot status, requirements and commands before opening an issue.

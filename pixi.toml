@@ -5,7 +5,7 @@
 [workspace]
 name = "momijo"
 version = "0.1.0"
-description = "Two independent Mojo tensor engines within one source package"
+description = "Independent FP32 Tensor Light engine with reserved future domain boundaries"
 authors = ["Morteza Taleblou", "Mitra Daneshmand"]
 channels = ["https://conda.modular.com/max/", "conda-forge"]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
@@ -19,21 +19,161 @@ max = "==26.6.0"
 # The only checked-in programming-language files are .mojo.
 # Bash and POSIX utilities below are command-line build/test orchestration, not source code.
 # pipefail prevents a failed file-discovery stage being masked by a succeeding sort/loop.
-list-tests = '''bash -euo pipefail -c 'find tests/tensor tests/tensor_light -type f -name "*.mojo" -exec grep -lE "^(fn|def)[[:space:]]+main[[:space:]]*\(" {} + | LC_ALL=C sort''''
-test-smoke = "mojo run -I src -I . tests/tensor/smoke_cpu.mojo && mojo run -I src -I . tests/tensor_light/smoke_cpu.mojo"
-test-tensor = '''bash -euo pipefail -c 'set -eu; test -s tests/tensor/smoke_cpu.mojo; grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" tests/tensor/smoke_cpu.mojo; find tests/tensor -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then echo "RUN $file"; mojo run -I src -I . "$file"; else grep_status=$?; if [ "$grep_status" -ne 1 ]; then echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2; exit "$grep_status"; fi; fi; done' '''
+# Implemented scope: momijo.tensor_light. The independent momijo.tensor engine is not
+# present in this snapshot; tests/tensor/smoke_cpu.mojo is preserved and becomes active
+# automatically when src/momijo/tensor/__init__.mojo is restored.
+list-tests = '''bash -euo pipefail -c '
+  set -eu
+  list_suite() {
+    suite_dir="$1"
+    [ -d "$suite_dir" ] || return 0
+    find "$suite_dir" -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do
+      if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then
+        echo "$file"
+      else
+        grep_status=$?
+        if [ "$grep_status" -ne 1 ]; then
+          echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2
+          exit "$grep_status"
+        fi
+      fi
+    done
+  }
+  {
+    list_suite tests/tensor_light
+    if [ -f src/momijo/tensor/__init__.mojo ]; then
+      list_suite tests/tensor
+    fi
+  } | LC_ALL=C sort
+' '''
+test-smoke = '''bash -euo pipefail -c '
+  set -eu
+  test -s tests/tensor_light/smoke_cpu.mojo
+  test -s tests/tensor/smoke_cpu.mojo
+  grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" tests/tensor_light/smoke_cpu.mojo
+  mojo run -I src -I . tests/tensor_light/smoke_cpu.mojo
+  if [ -f src/momijo/tensor/__init__.mojo ]; then
+    grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" tests/tensor/smoke_cpu.mojo
+    mojo run -I src -I . tests/tensor/smoke_cpu.mojo
+  else
+    echo "SKIP: momijo.tensor is not implemented in this snapshot; tests/tensor/smoke_cpu.mojo is preserved" >&2
+  fi
+' '''
+test-tensor = '''bash -euo pipefail -c '
+  set -eu
+  if [ ! -f src/momijo/tensor/__init__.mojo ]; then
+    echo "NOT RUN: momijo.tensor is not implemented in this snapshot; tests/tensor/smoke_cpu.mojo is preserved" >&2
+    exit 1
+  fi
+  test -s tests/tensor/smoke_cpu.mojo
+  grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" tests/tensor/smoke_cpu.mojo
+  find tests/tensor -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do
+    if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then
+      echo "RUN $file"
+      mojo run -I src -I . "$file"
+    else
+      grep_status=$?
+      if [ "$grep_status" -ne 1 ]; then
+        echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2
+        exit "$grep_status"
+      fi
+    fi
+  done
+' '''
 test-tensor-light = '''bash -euo pipefail -c 'set -eu; test -s tests/tensor_light/smoke_cpu.mojo; grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" tests/tensor_light/smoke_cpu.mojo; find tests/tensor_light -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then echo "RUN $file"; mojo run -I src -I . "$file"; else grep_status=$?; if [ "$grep_status" -ne 1 ]; then echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2; exit "$grep_status"; fi; fi; done' '''
-test-all = '''bash -euo pipefail -c 'set -eu; for suite in tensor tensor_light; do test -s "tests/$suite/smoke_cpu.mojo"; grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "tests/$suite/smoke_cpu.mojo"; done; find tests/tensor tests/tensor_light -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then echo "RUN $file"; mojo run -I src -I . "$file"; else grep_status=$?; if [ "$grep_status" -ne 1 ]; then echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2; exit "$grep_status"; fi; fi; done' '''
-list-examples = '''bash -euo pipefail -c 'find examples/tensor examples/tensor_light -type f -name "*.mojo" -exec grep -lE "^(fn|def)[[:space:]]+main[[:space:]]*\(" {} + | LC_ALL=C sort''''
-list-benchmarks = '''bash -euo pipefail -c 'find benchmarks/tensor benchmarks/tensor_light -type f -name "*.mojo" -exec grep -lE "^(fn|def)[[:space:]]+main[[:space:]]*\(" {} + | LC_ALL=C sort''''
-bench-cpu-matmul = "mojo run -I src -I . -O 3 benchmarks/tensor/cpu_matmul.mojo && mojo run -I src -I . -O 3 benchmarks/tensor_light/cpu_matmul.mojo"
+test-all = '''bash -euo pipefail -c '
+  set -eu
+  run_suite() {
+    suite_dir="$1"
+    test -s "$suite_dir/smoke_cpu.mojo"
+    grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$suite_dir/smoke_cpu.mojo"
+    find "$suite_dir" -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do
+      if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then
+        echo "RUN $file"
+        mojo run -I src -I . "$file"
+      else
+        grep_status=$?
+        if [ "$grep_status" -ne 1 ]; then
+          echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2
+          exit "$grep_status"
+        fi
+      fi
+    done
+  }
+  test -s tests/tensor/smoke_cpu.mojo
+  run_suite tests/tensor_light
+  if [ -f src/momijo/tensor/__init__.mojo ]; then
+    run_suite tests/tensor
+  else
+    echo "SKIP: momijo.tensor is not implemented in this snapshot; tests/tensor/smoke_cpu.mojo is preserved but not run" >&2
+  fi
+' '''
+list-examples = '''bash -euo pipefail -c '
+  set -eu
+  list_dir() {
+    dir="$1"
+    [ -d "$dir" ] || return 0
+    find "$dir" -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do
+      if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then
+        echo "$file"
+      else
+        grep_status=$?
+        if [ "$grep_status" -ne 1 ]; then
+          echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2
+          exit "$grep_status"
+        fi
+      fi
+    done
+  }
+  {
+    list_dir examples/tensor_light
+    if [ -f src/momijo/tensor/__init__.mojo ]; then
+      list_dir examples/tensor
+    fi
+  } | LC_ALL=C sort
+' '''
+list-benchmarks = '''bash -euo pipefail -c '
+  set -eu
+  list_dir() {
+    dir="$1"
+    [ -d "$dir" ] || return 0
+    find "$dir" -type f -name "*.mojo" | LC_ALL=C sort | while IFS= read -r file; do
+      if grep -Eq "^(fn|def)[[:space:]]+main[[:space:]]*\(" "$file"; then
+        echo "$file"
+      else
+        grep_status=$?
+        if [ "$grep_status" -ne 1 ]; then
+          echo "FAIL: cannot inspect $file (grep exit $grep_status)" >&2
+          exit "$grep_status"
+        fi
+      fi
+    done
+  }
+  {
+    list_dir benchmarks/tensor_light
+    if [ -f src/momijo/tensor/__init__.mojo ]; then
+      list_dir benchmarks/tensor
+    fi
+  } | LC_ALL=C sort
+' '''
+bench-cpu-matmul = '''bash -euo pipefail -c '
+  set -eu
+  if [ ! -f benchmarks/tensor_light/cpu_matmul.mojo ]; then
+    echo "NOT AVAILABLE: benchmarks/tensor_light/cpu_matmul.mojo is not present in this snapshot" >&2
+    exit 1
+  fi
+  mojo run -I src -I . -O 3 benchmarks/tensor_light/cpu_matmul.mojo
+  if [ -f src/momijo/tensor/__init__.mojo ]; then
+    test -f benchmarks/tensor/cpu_matmul.mojo
+    mojo run -I src -I . -O 3 benchmarks/tensor/cpu_matmul.mojo
+  fi
+' '''
 # Fail closed: remove prior artifacts, build to a private staging directory, validate
 # the new payload, then move it into place. A failed/empty compile leaves no stale
 # dist/momijo.mojoc that could be mistaken for fresh output.
 # This compiler-matched .mojoc is not a stable cross-version ABI.
 package = '''bash -euo pipefail -c '
   test -f src/momijo/__init__.mojo
-  test -f src/momijo/tensor/__init__.mojo
   test -f src/momijo/tensor_light/__init__.mojo
   mkdir -p dist
   test ! -L dist
